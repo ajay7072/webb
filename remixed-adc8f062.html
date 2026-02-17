@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Commerce Data Structures</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f4f6f9;
+    --white: #ffffff;
+    --navy: #0f2044;
+    --navy2: #1a3260;
+    --blue: #1e5af5;
+    --blue-light: #e8effe;
+    --border: #dde3ed;
+    --text: #1a2340;
+    --muted: #6b7a99;
+    --muted2: #8f9bbf;
+    --green: #0a7c4e;
+    --green-bg: #e6f6f0;
+    --amber: #92580a;
+    --amber-bg: #fef3dc;
+    --red: #c0392b;
+    --red-bg: #fdecea;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .topbar-logo {
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 4px 9px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  .topbar-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #e0e6f5;
+  }
+
+  .topbar-sep { color: #2e4070; margin: 0 0.25rem; }
+
+  .topbar-sub {
+    font-size: 0.78rem;
+    color: #7a90c0;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.72rem;
+    color: #7a90c0;
+  }
+
+  .topbar-stat { display: flex; align-items: center; gap: 0.35rem; }
+  .topbar-stat strong { color: #e0e6f5; }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  /* ENTITY SELECTOR ROW */
+  .entity-row {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .entity-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .entity-btn:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--blue-light);
+  }
+
+  .entity-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+
+  .entity-btn .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* PANELS */
+  .panel-left, .panel-right {
+    background: var(--white);
+    border: 1px solid var(--border);
+  }
+
+  .panel-left {
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+  }
+
+  .panel-right {
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-header {
+    padding: 1rem 1.25rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .panel-count {
+    font-size: 0.68rem;
+    font-weight: 600;
+    background: var(--blue-light);
+    color: var(--blue);
+    padding: 2px 8px;
+    border-radius: 100px;
+  }
+
+  /* FIELD TABLE */
+  .field-table { width: 100%; border-collapse: collapse; }
+
+  .field-table thead tr {
+    background: #f8f9fc;
+  }
+
+  .field-table th {
+    text-align: left;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted2);
+    padding: 0.6rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field-table td {
+    padding: 0.65rem 1.25rem;
+    border-bottom: 1px solid #f0f2f7;
+    vertical-align: top;
+    font-size: 0.78rem;
+  }
+
+  .field-table tr:last-child td { border-bottom: none; }
+
+  .field-table tr:hover td { background: #f8faff; }
+
+  .fname {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .ftype {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.7rem;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+
+  .fdesc { color: var(--muted); line-height: 1.5; }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .b-pk { background: var(--amber-bg); color: var(--amber); }
+  .b-fk { background: var(--blue-light); color: var(--blue); }
+  .b-idx { background: var(--green-bg); color: var(--green); }
+  .b-req { background: var(--red-bg); color: var(--red); }
+
+  /* RIGHT PANEL SECTIONS */
+  .rp-section { flex: 1; border-bottom: 1px solid var(--border); }
+  .rp-section:last-child { border-bottom: none; }
+
+  /* CODE */
+  .code-wrap {
+    padding: 1rem 1.25rem;
+  }
+
+  .code-block {
+    background: #f8f9fc;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.1rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.7rem;
+    line-height: 1.75;
+    overflow-x: auto;
+  }
+
+  .c-comment { color: #9baabf; }
+  .c-key { color: #1e5af5; }
+  .c-val { color: #0a7c4e; }
+  .c-type { color: #7c3aed; }
+  .c-ent { color: var(--navy); font-weight: 600; }
+
+  /* RELATIONSHIPS */
+  .rel-list { padding: 0.5rem 0; }
+
+  .rel-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 1.25rem;
+    border-bottom: 1px solid #f0f2f7;
+    font-size: 0.77rem;
+  }
+
+  .rel-item:last-child { border-bottom: none; }
+  .rel-item:hover { background: #f8faff; }
+
+  .rel-from {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--navy);
+    min-width: 90px;
+  }
+
+  .rel-card {
+    font-size: 0.62rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--blue-light);
+    color: var(--blue);
+    min-width: 50px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .rel-to {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.72rem;
+    color: var(--blue);
+    min-width: 80px;
+  }
+
+  .rel-note { color: var(--muted); font-size: 0.72rem; }
+
+  .rel-via {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.62rem;
+    color: var(--green);
+    background: var(--green-bg);
+    padding: 1px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* NOTICE / TIP */
+  .notice {
+    margin: 0.85rem 1.25rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--blue-light);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 4px 4px 0;
+    font-size: 0.75rem;
+    color: #1a3260;
+    line-height: 1.55;
+  }
+
+  .notice strong { color: var(--blue); }
+
+  /* OVERVIEW GRID */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .ov-cell {
+    padding: 1rem 1.25rem;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ov-cell:nth-child(even) { border-right: none; }
+  .ov-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+  .ov-cell-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .ov-field-list {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  .ov-field-list .pk { color: var(--amber); }
+  .ov-field-list .fk { color: var(--blue); }
+
+  /* ENTITY COLOR DOTS */
+  .d-user    { background: #f59e0b; }
+  .d-product { background: #3b82f6; }
+  .d-post    { background: #8b5cf6; }
+  .d-comment { background: #10b981; }
+  .d-tag     { background: #ef4444; }
+  .d-rel     { background: #6b7280; }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: var(--muted2);
+    font-size: 0.82rem;
+  }
+
+  .empty .emoji { font-size: 2rem; margin-bottom: 0.5rem; }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel-left { border-right: 1px solid var(--border); border-radius: 8px 8px 0 0; }
+    .panel-right { border-radius: 0 0 8px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">Schema</div>
+    <div class="topbar-title">E-Commerce Data Structures</div>
+    <div class="topbar-sep">/</div>
+    <div class="topbar-sub">Database Blueprint</div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-stat"><strong>7</strong> tables</div>
+    <div class="topbar-stat"><strong>5</strong> entities</div>
+    <div class="topbar-stat"><strong>2</strong> join tables</div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- ENTITY SELECTOR -->
+  <div class="entity-row">
+    <button class="entity-btn active" onclick="select('overview', this)">
+      <span class="dot" style="background:#6b7280"></span> Overview
+    </button>
+    <button class="entity-btn" onclick="select('users', this)">
+      <span class="dot d-user"></span> Users
+    </button>
+    <button class="entity-btn" onclick="select('products', this)">
+      <span class="dot d-product"></span> Products
+    </button>
+    <button class="entity-btn" onclick="select('posts', this)">
+      <span class="dot d-post"></span> Posts / Blog
+    </button>
+    <button class="entity-btn" onclick="select('comments', this)">
+      <span class="dot d-comment"></span> Comments
+    </button>
+    <button class="entity-btn" onclick="select('tags', this)">
+      <span class="dot d-tag"></span> Tags & Categories
+    </button>
+    <button class="entity-btn" onclick="select('relationships', this)">
+      <span class="dot d-rel"></span> Relationships
+    </button>
+  </div>
+
+  <!-- LEFT PANEL -->
+  <div class="panel-left">
+    <div class="panel-header">
+      <div class="panel-title" id="left-title">All Tables</div>
+      <div class="panel-count" id="left-count">5 entities</div>
+    </div>
+    <div id="left-body"></div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel-right">
+    <div class="panel-header">
+      <div class="panel-title" id="right-title">Schema &amp; Notes</div>
+    </div>
+    <div id="right-body" style="flex:1;overflow:auto;"></div>
+  </div>
+
+</div>
+
+<script>
+const data = {
+  overview: {
+    leftTitle: 'All Tables',
+    leftCount: '5 entities',
+    rightTitle: 'Schema Overview',
+    left: `
+      <div class="overview-grid">
+        <div class="ov-cell">
+          <div class="ov-cell-title"><span style="background:#f59e0b;width:8px;height:8px;border-radius:50%;display:inline-block"></span> users</div>
+          <div class="ov-field-list">
+            <div class="pk">id — PK</div>
+            <div>name</div><div>email</div>
+            <div>password_hash</div>
+            <div>role</div><div>created_at</div>
+          </div>
+        </div>
+        <div class="ov-cell">
+          <div class="ov-cell-title"><span style="background:#3b82f6;width:8px;height:8px;border-radius:50%;display:inline-block"></span> products</div>
+          <div class="ov-field-list">
+            <div class="pk">id — PK</div>
+            <div class="fk">category_id — FK</div>
+            <div>name · slug · price</div>
+            <div>stock_qty · is_active</div>
+          </div>
+        </div>
+        <div class="ov-cell">
+          <div class="ov-cell-title"><span style="background:#8b5cf6;width:8px;height:8px;border-radius:50%;display:inline-block"></span> posts</div>
+          <div class="ov-field-list">
+            <div class="pk">id — PK</div>
+            <div class="fk">user_id — FK</div>
+            <div>title · slug · body</div>
+            <div>status · published_at</div>
+          </div>
+        </div>
+        <div class="ov-cell">
+          <div class="ov-cell-title"><span style="background:#10b981;width:8px;height:8px;border-radius:50%;display:inline-block"></span> comments</div>
+          <div class="ov-field-list">
+            <div class="pk">id — PK</div>
+            <div class="fk">user_id, product_id* — FK</div>
+            <div class="fk">post_id*, parent_id* — FK</div>
+            <div>body · rating</div>
+          </div>
+        </div>
+        <div class="ov-cell" style="border-bottom:none">
+          <div class="ov-cell-title"><span style="background:#ef4444;width:8px;height:8px;border-radius:50%;display:inline-block"></span> tags</div>
+          <div class="ov-field-list">
+            <div class="pk">id — PK</div>
+            <div class="fk">parent_id* — FK</div>
+            <div>name · slug · type</div>
+          </div>
+        </div>
+        <div class="ov-cell" style="border-bottom:none;border-right:none">
+          <div class="ov-cell-title"><span style="background:#6b7280;width:8px;height:8px;border-radius:50%;display:inline-block"></span> join tables</div>
+          <div class="ov-field-list">
+            <div>product_tags</div>
+            <div>post_tags</div>
+          </div>
+        </div>
+      </div>`,
+    right: `
+      <div class="notice" style="margin-top:1rem"><strong>How to read this:</strong> Each table is like a spreadsheet. Each row = one record. <strong>PK</strong> is a unique auto-generated ID. <strong>FK</strong> links to another table's PK. <strong>*</strong> = nullable.</div>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="c-comment">// 7 tables total</span>
+<span class="c-ent">users</span>         <span class="c-comment">id, name, email, role …</span>
+<span class="c-ent">products</span>      <span class="c-comment">id, category_id*, name, price …</span>
+<span class="c-ent">posts</span>         <span class="c-comment">id, user_id*, title, status …</span>
+<span class="c-ent">comments</span>      <span class="c-comment">id, user_id*, post/product_id* …</span>
+<span class="c-ent">tags</span>          <span class="c-comment">id, name, slug, type …</span>
+<span class="c-ent">product_tags</span>  <span class="c-comment">product_id + tag_id</span>
+<span class="c-ent">post_tags</span>     <span class="c-comment">post_id + tag_id</span>
+        </div>
+      </div>`
+  },
+
+  users: {
+    leftTitle: 'users — Field Reference',
+    leftCount: '8 fields',
+    rightTitle: 'Notes & Example',
+    left: `
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="fname">id <span class="badge b-pk">PK</span></td><td class="ftype">INT</td><td class="fdesc">Auto-generated unique ID.</td></tr>
+          <tr><td class="fname">name <span class="badge b-req">Req</span></td><td class="ftype">VARCHAR(100)</td><td class="fdesc">Display name. e.g. "Jane Smith"</td></tr>
+          <tr><td class="fname">email <span class="badge b-idx">IDX</span></td><td class="ftype">VARCHAR(255)</td><td class="fdesc">Unique. Indexed for fast login.</td></tr>
+          <tr><td class="fname">password_hash</td><td class="ftype">VARCHAR(255)</td><td class="fdesc">Hashed with bcrypt. Never plain text.</td></tr>
+          <tr><td class="fname">role</td><td class="ftype">ENUM</td><td class="fdesc">customer · admin · author</td></tr>
+          <tr><td class="fname">avatar_url</td><td class="ftype">TEXT</td><td class="fdesc">CDN link to profile image. Nullable.</td></tr>
+          <tr><td class="fname">created_at</td><td class="ftype">TIMESTAMP</td><td class="fdesc">Set automatically on INSERT.</td></tr>
+          <tr><td class="fname">updated_at</td><td class="ftype">TIMESTAMP</td><td class="fdesc">Refresh on every UPDATE.</td></tr>
+        </tbody>
+      </table>`,
+    right: `
+      <div class="notice" style="margin-top:1rem"><strong>Security note:</strong> Always hash passwords before storing. Use <strong>bcrypt</strong> or <strong>Argon2</strong>. Store only the hash — never the plain-text password.</div>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="c-comment">// Example user row</span>
+{
+  <span class="c-key">id</span>: <span class="c-val">42</span>,
+  <span class="c-key">name</span>: <span class="c-val">"Jane Smith"</span>,
+  <span class="c-key">email</span>: <span class="c-val">"jane@example.com"</span>,
+  <span class="c-key">password_hash</span>: <span class="c-val">"$2b$10$abc…"</span>,
+  <span class="c-key">role</span>: <span class="c-val">"customer"</span>,
+  <span class="c-key">created_at</span>: <span class="c-val">"2025-01-15T09:30:00Z"</span>
+}
+        </div>
+      </div>`
+  },
+
+  products: {
+    leftTitle: 'products — Field Reference',
+    leftCount: '9 fields',
+    rightTitle: 'Notes & Example',
+    left: `
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="fname">id <span class="badge b-pk">PK</span></td><td class="ftype">INT</td><td class="fdesc">Auto-generated product ID.</td></tr>
+          <tr><td class="fname">category_id <span class="badge b-fk">FK</span></td><td class="ftype">INT</td><td class="fdesc">Links to tags.id (type='category').</td></tr>
+          <tr><td class="fname">name <span class="badge b-idx">IDX</span></td><td class="ftype">VARCHAR(200)</td><td class="fdesc">Product name, indexed for search.</td></tr>
+          <tr><td class="fname">slug <span class="badge b-idx">IDX</span></td><td class="ftype">VARCHAR(200)</td><td class="fdesc">URL-safe. e.g. "blue-running-shoes"</td></tr>
+          <tr><td class="fname">price</td><td class="ftype">DECIMAL(10,2)</td><td class="fdesc">Use DECIMAL, not FLOAT, for money.</td></tr>
+          <tr><td class="fname">stock_qty</td><td class="ftype">INT DEFAULT 0</td><td class="fdesc">Decrement on order placement.</td></tr>
+          <tr><td class="fname">description</td><td class="ftype">TEXT</td><td class="fdesc">Long-form product copy.</td></tr>
+          <tr><td class="fname">images</td><td class="ftype">JSON</td><td class="fdesc">Array of CDN URLs. First = primary.</td></tr>
+          <tr><td class="fname">is_active</td><td class="ftype">BOOLEAN</td><td class="fdesc">false = hidden without deletion.</td></tr>
+        </tbody>
+      </table>`,
+    right: `
+      <div class="notice" style="margin-top:1rem"><strong>Money tip:</strong> Always use <strong>DECIMAL(10,2)</strong> for currency. Floating-point types (FLOAT, DOUBLE) have rounding errors that will cause incorrect totals.</div>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="c-comment">// Example product row</span>
+{
+  <span class="c-key">id</span>: <span class="c-val">7</span>,
+  <span class="c-key">category_id</span>: <span class="c-val">3</span>,
+  <span class="c-key">name</span>: <span class="c-val">"Blue Running Shoes"</span>,
+  <span class="c-key">price</span>: <span class="c-val">59.99</span>,
+  <span class="c-key">stock_qty</span>: <span class="c-val">24</span>,
+  <span class="c-key">is_active</span>: <span class="c-val">true</span>
+}
+        </div>
+      </div>`
+  },
+
+  posts: {
+    leftTitle: 'posts — Field Reference',
+    leftCount: '8 fields',
+    rightTitle: 'Notes & Example',
+    left: `
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="fname">id <span class="badge b-pk">PK</span></td><td class="ftype">INT</td><td class="fdesc">Auto-generated post ID.</td></tr>
+          <tr><td class="fname">user_id <span class="badge b-fk">FK</span></td><td class="ftype">INT</td><td class="fdesc">Author — links to users.id.</td></tr>
+          <tr><td class="fname">title <span class="badge b-req">Req</span></td><td class="ftype">VARCHAR(300)</td><td class="fdesc">Post headline.</td></tr>
+          <tr><td class="fname">slug <span class="badge b-idx">IDX</span></td><td class="ftype">VARCHAR(300)</td><td class="fdesc">Unique URL slug. e.g. "top-10-tips"</td></tr>
+          <tr><td class="fname">body</td><td class="ftype">TEXT</td><td class="fdesc">Full article. Store as Markdown.</td></tr>
+          <tr><td class="fname">cover_image_url</td><td class="ftype">TEXT</td><td class="fdesc">Hero image URL. Nullable.</td></tr>
+          <tr><td class="fname">status</td><td class="ftype">ENUM</td><td class="fdesc">draft · published · archived</td></tr>
+          <tr><td class="fname">published_at</td><td class="ftype">TIMESTAMP</td><td class="fdesc">Null until published. Supports scheduling.</td></tr>
+        </tbody>
+      </table>`,
+    right: `
+      <div class="notice" style="margin-top:1rem"><strong>Tagging posts:</strong> Use the <strong>post_tags</strong> join table (post_id + tag_id). This enables a many-to-many relationship — one post can have many tags, one tag can apply to many posts.</div>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="c-comment">// Draft vs published check</span>
+SELECT * FROM posts
+  WHERE <span class="c-key">status</span> = <span class="c-val">'published'</span>
+  AND <span class="c-key">published_at</span> &lt;= NOW()
+  ORDER BY <span class="c-key">published_at</span> DESC;
+        </div>
+      </div>`
+  },
+
+  comments: {
+    leftTitle: 'comments — Field Reference',
+    leftCount: '8 fields',
+    rightTitle: 'Notes & Example',
+    left: `
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="fname">id <span class="badge b-pk">PK</span></td><td class="ftype">INT</td><td class="fdesc">Unique comment ID.</td></tr>
+          <tr><td class="fname">user_id <span class="badge b-fk">FK</span></td><td class="ftype">INT</td><td class="fdesc">Author — links to users.id.</td></tr>
+          <tr><td class="fname">product_id <span class="badge b-fk">FK</span></td><td class="ftype">INT?</td><td class="fdesc">Set for product reviews. Else null.</td></tr>
+          <tr><td class="fname">post_id <span class="badge b-fk">FK</span></td><td class="ftype">INT?</td><td class="fdesc">Set for blog comments. Else null.</td></tr>
+          <tr><td class="fname">parent_id <span class="badge b-fk">FK</span></td><td class="ftype">INT?</td><td class="fdesc">Self-ref for threaded replies. Null = top-level.</td></tr>
+          <tr><td class="fname">body <span class="badge b-req">Req</span></td><td class="ftype">TEXT</td><td class="fdesc">The comment content.</td></tr>
+          <tr><td class="fname">rating</td><td class="ftype">TINYINT(1–5)</td><td class="fdesc">Star rating for product reviews only.</td></tr>
+          <tr><td class="fname">created_at</td><td class="ftype">TIMESTAMP</td><td class="fdesc">Auto-set on INSERT.</td></tr>
+        </tbody>
+      </table>`,
+    right: `
+      <div class="notice" style="margin-top:1rem"><strong>Threaded replies:</strong> <strong>parent_id</strong> is a self-referencing FK — it points back to comments.id. Top-level comments have parent_id = NULL. This enables Reddit-style nesting with a single table.</div>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="c-comment">// Fetch top-level comments + replies</span>
+SELECT c.*, r.body AS reply
+FROM comments c
+LEFT JOIN comments r
+  ON r.<span class="c-key">parent_id</span> = c.<span class="c-key">id</span>
+WHERE c.<span class="c-key">product_id</span> = <span class="c-val">7</span>
+  AND c.<span class="c-key">parent_id</span> IS NULL;
+        </div>
+      </div>`
+  },
+
+  tags: {
+    leftTitle: 'tags — Field Reference',
+    leftCount: '6 fields',
+    rightTitle: 'Notes & Join Tables',
+    left: `
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="fname">id <span class="badge b-pk">PK</span></td><td class="ftype">INT</td><td class="fdesc">Unique tag / category ID.</td></tr>
+          <tr><td class="fname">name <span class="badge b-req">Req</span></td><td class="ftype">VARCHAR(100)</td><td class="fdesc">e.g. "Running", "Sale", "Electronics"</td></tr>
+          <tr><td class="fname">slug <span class="badge b-idx">IDX</span></td><td class="ftype">VARCHAR(100)</td><td class="fdesc">Unique URL slug. e.g. "running-shoes"</td></tr>
+          <tr><td class="fname">type</td><td class="ftype">ENUM</td><td class="fdesc">category · tag</td></tr>
+          <tr><td class="fname">parent_id <span class="badge b-fk">FK</span></td><td class="ftype">INT?</td><td class="fdesc">Self-ref for sub-categories. Null = root.</td></tr>
+          <tr><td class="fname">description</td><td class="ftype">TEXT?</td><td class="fdesc">Optional blurb for category pages.</td></tr>
+        </tbody>
+      </table>`,
+    right: `
+      <div class="notice" style="margin-top:1rem"><strong>Category tree:</strong> <strong>parent_id</strong> creates a hierarchy. Electronics → Phones → Smartphones. Each level points to its parent. Root categories have parent_id = NULL.</div>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="c-comment">// Join table structures</span>
+
+<span class="c-ent">product_tags</span>
+  <span class="c-key">product_id</span> INT <span class="c-type">FK → products.id</span>
+  <span class="c-key">tag_id</span>     INT <span class="c-type">FK → tags.id</span>
+  PRIMARY KEY (product_id, tag_id)
+
+<span class="c-ent">post_tags</span>
+  <span class="c-key">post_id</span>    INT <span class="c-type">FK → posts.id</span>
+  <span class="c-key">tag_id</span>     INT <span class="c-type">FK → tags.id</span>
+  PRIMARY KEY (post_id, tag_id)
+        </div>
+      </div>`
+  },
+
+  relationships: {
+    leftTitle: 'One-to-Many Relationships',
+    leftCount: '6 links',
+    rightTitle: 'Many-to-Many Relationships',
+    left: `
+      <div class="rel-list">
+        <div class="rel-item"><div class="rel-from">users</div><div class="rel-card">1 : N</div><div class="rel-to">posts</div><div class="rel-note">One user writes many posts</div></div>
+        <div class="rel-item"><div class="rel-from">users</div><div class="rel-card">1 : N</div><div class="rel-to">comments</div><div class="rel-note">One user posts many comments</div></div>
+        <div class="rel-item"><div class="rel-from">tags</div><div class="rel-card">1 : N</div><div class="rel-to">products</div><div class="rel-note">One category holds many products</div></div>
+        <div class="rel-item"><div class="rel-from">posts</div><div class="rel-card">1 : N</div><div class="rel-to">comments</div><div class="rel-note">One post has many comments</div></div>
+        <div class="rel-item"><div class="rel-from">products</div><div class="rel-card">1 : N</div><div class="rel-to">comments</div><div class="rel-note">One product has many reviews</div></div>
+        <div class="rel-item"><div class="rel-from">comments</div><div class="rel-card">1 : N</div><div class="rel-to">comments</div><div class="rel-note">Self-ref for nested replies</div></div>
+      </div>`,
+    right: `
+      <div class="rel-list">
+        <div class="rel-item"><div class="rel-from">products ↔ tags</div><div class="rel-via">product_tags</div><div class="rel-note">Products have many tags; tags apply to many products</div></div>
+        <div class="rel-item"><div class="rel-from">posts ↔ tags</div><div class="rel-via">post_tags</div><div class="rel-note">Posts have many tags; tags apply to many posts</div></div>
+      </div>
+      <div class="notice"><strong>What's next?</strong> Add an <strong>orders</strong> table (user → purchase) and <strong>order_items</strong> (each line item with product_id + quantity + price_at_purchase). Those two tables complete a full e-commerce backend.</div>`
+  }
+};
+
+function select(id, btn) {
+  document.querySelectorAll('.entity-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = data[id];
+  document.getElementById('left-title').textContent = d.leftTitle;
+  document.getElementById('left-count').textContent = d.leftCount;
+  document.getElementById('right-title').textContent = d.rightTitle;
+  document.getElementById('left-body').innerHTML = d.left;
+  document.getElementById('right-body').innerHTML = d.right;
+}
+
+// init
+select('overview', document.querySelector('.entity-btn.active'));
+</script>
+</body>
+</html>
